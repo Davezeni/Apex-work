@@ -105,6 +105,30 @@ const nextConfig = {
           '/(login|signup|onboarding|settings/:path*|profile|wallet|messages/:path*|notifications|orders/:path*)',
         headers: [{ key: 'Cache-Control', value: 'private, no-store' }],
       },
+      {
+        // Static demo/brand assets: immutable for 30 days. /brand assets are
+        // cache-busted with ?v= (see localPatterns above), /demo category art
+        // is effectively frozen. Must come AFTER the catch-all to win.
+        source: '/demo/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, immutable' }],
+      },
+      {
+        source: '/brand/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, immutable' }],
+      },
+      {
+        // Optimized images: the PSI mobile audit flagged the LCP image's
+        // missing browser max-age. 7d browser cache + 1d SWR is long enough
+        // to clear the audit while bounding staleness for replaced files
+        // (remote avatars/portfolio). Must come AFTER the catch-all to win.
+        source: '/_next/image',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=604800, stale-while-revalidate=86400',
+          },
+        ],
+      },
     ];
   },
 
