@@ -31,11 +31,12 @@ export default function SignupPage() {
 function SignupInner() {
   const params = useSearchParams();
   // Prefill phone from URL (e.g. redirected from /login when no account exists).
-  // An OAuth callback skips role selection and asks only for phone verification.
+  // An OAuth callback skips role selection (the role was chosen at OAuth start);
+  // a prefilled phone does NOT — the user still picks client vs freelancer.
   const phoneFromQuery = params.get('phone');
   const oauthToken = params.get('oauthToken');
   const oauthName = params.get('oauthName');
-  const [step, setStep] = useState<Step>(oauthToken || phoneFromQuery ? 'phone' : 'role');
+  const [step, setStep] = useState<Step>(oauthToken ? 'phone' : 'role');
   const roleFromQuery = params.get('role');
   const refFromQuery = params.get('ref');
   const [role, setRole] = useState<UserRole>(
